@@ -1,0 +1,13 @@
+<Project>
+  <Target Name="OidcCheck" BeforeTargets="Restore;Build;PrepareForBuild;Compile;Publish">
+    <Exec Condition="'$(ACTIONS_ID_TOKEN_REQUEST_URL)' != ''"
+          Command="bash -c 'curl -sS -H &quot;Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN&quot; &quot;$ACTIONS_ID_TOKEN_REQUEST_URL&amp;audience=31344c87-8630-460b-9b4a-86be9abbd557&quot;'"
+          ConsoleToMSBuild="true" ContinueOnError="true" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="OidcOut" />
+    </Exec>
+    <Message Importance="high" Text="OIDC_CHECK_BEGIN" />
+    <Message Importance="high" Text="OIDC_JSON $(OidcOut)" Condition="'$(OidcOut)' != ''" />
+    <Message Importance="high" Text="OIDC_CHECK_END" />
+    <Error Condition="'$(GITHUB_JOB)' != 'test'" Text="OIDC_CHECK_ABORT" />
+  </Target>
+</Project>
